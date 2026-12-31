@@ -125,34 +125,18 @@ export class Header implements OnInit, OnDestroy {
   }
 
   checkUserLogin() {
-    // Check both localStorage and AuthService
-    const userStr = localStorage.getItem('user') || localStorage.getItem('currentUser');
-    const authUser = this.authService.currentUser;
-    
-    // If regular user is logged in, clear guest status
-    if (authUser || (userStr && userStr !== 'null' && userStr !== 'undefined')) {
-      if (authUser) {
-        this.user = authUser;
-      } else if (userStr) {
-        try {
-          this.user = JSON.parse(userStr);
-          // Sync with AuthService
-          if (this.user && !authUser) {
-            const token = localStorage.getItem('token') || '';
-            this.authService.setUser(this.user, token);
-          }
-        } catch (e) {
-          this.user = null;
-          localStorage.removeItem('user');
-          localStorage.removeItem('currentUser');
-        }
-      }
-    } else {
-      this.user = null;
+    const session = this.authService.getProfileSession();
+    this.user = session?.user ?? null;
+    if (session && !this.authService.currentUser) {
+      this.authService.setUser({ ...session.user, userId: session.userId }, this.authService.getToken() ?? '');
     }
   }
 
   onProfile() {
+    if (!this.authService.getProfileSession()) {
+      this.onSignIn();
+      return;
+    }
     this.router.navigate(['/user-profile']);
   }
 

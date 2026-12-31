@@ -7,6 +7,7 @@ export const routes: Routes = [
     { path: 'shop', loadComponent: () => import('./pages/shop/shop/shop').then(a => a.Shop) },
     { path: 'contact-us', loadComponent: () => import('./pages/contact-us/contact-us').then(a => a.ContactUs) },
     { path: 'forgot-password', loadComponent: () => import('./pages/auth/forgot-password/forgot-password').then(a => a.ForgotPassword) },
+    { path: 'forgot-password-verify-success', loadComponent: () => import('./pages/auth/forgot-password/forgot-password').then(a => a.ForgotPassword) },
     { path: 'acceptable-use', loadComponent: () => import('./pages/legal/acceptable-use/acceptable-use').then(a => a.AcceptableUse) },
     { path: 'cookie-policy', loadComponent: () => import('./pages/legal/cookie-policy/cookie-policy').then(a => a.CookiePolicy) },
     { path: 'cancelling-billing', loadComponent: () => import('./pages/legal/cancelling-billing/cancelling-billing').then(a => a.CancellingBilling) },

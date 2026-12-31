@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { BackendapiService } from '../../services/backendapi.service/backendapi.service';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service/auth.service';
 
 @Component({
@@ -18,6 +19,8 @@ export class AddAddress implements OnInit {
   @Output() addressSaved = new EventEmitter<any>();
 
   countries: any[] = [];
+  countryError = '';
+  saveError = '';
   isSavingAddress = false;
 
   address = {
@@ -32,14 +35,13 @@ export class AddAddress implements OnInit {
     contactNumber: ''
   };
 
-  constructor(private auth: AuthService, private backend: BackendapiService) { }
+  constructor(private auth: AuthService, private backend: BackendapiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.loadCountries();
 
     // Get user from AuthService or from input
-    const currentUser = this.auth?.currentUser;
-    const user = currentUser || this.user;
+    const user = this.user ?? this.auth.getProfileSession()?.user;
 
     if (this.existingAddress) {
       this.address = {
@@ -59,29 +61,40 @@ export class AddAddress implements OnInit {
   }
 
   loadCountries() {
-    this.backend.getCountryList().subscribe({
-      next: (res: any) => {
-        this.countries = res.data || [];
+    this.countryError = '';
+    this.backend.getCountryList().pipe(finalize(() => this.cdr.markForCheck())).subscribe({
+      next: res => {
+        this.countries = res?.data ?? [];
+        if (!this.countries.length) {
+          this.countryError = 'No countries are currently available.';
+        }
+      },
+      error: () => {
+        this.countryError = 'Could not load countries. Try again.';
       },
     });
   }
 
   isContactNumberInvalid(): boolean {
-    return this.address.contactNumber ? !/^\d{10}$/.test(this.address.contactNumber) : false;
+    const number = this.address.contactNumber.replace(/[\s().-]/g, '');
+    return !/^\+?\d{7,15}$/.test(number);
   }
 
   saveAddress(addressForm: NgForm) {
-    if (!addressForm.valid || this.isContactNumberInvalid()) return;
-    this.isSavingAddress = true;
+    if (this.isSavingAddress) return;
+    this.saveError = '';
+    if (!addressForm.valid || this.isContactNumberInvalid()) {
+      this.saveError = 'Check the country, city, street address, and phone number.';
+      return;
+    }
 
     // Get user from AuthService or from input
-    const currentUser = this.auth?.currentUser;
-    const user = currentUser || this.user;
-    const userId = user?.userId || user?.id || user?.user_id;
+    const session = this.auth.getProfileSession();
+    const user = this.user ?? session?.user;
+    const userId = user?.userId || user?.id || user?.user_id || user?.customer_id || session?.userId;
 
     if (!userId) {
-      alert('User ID not found. Please log in again.');
-      this.isSavingAddress = false;
+      this.saveError = 'Sign in again before saving an address.';
       return;
     }
 
@@ -98,18 +111,24 @@ export class AddAddress implements OnInit {
       contact_no: this.address.contactNumber
     };
 
-    this.backend.postAddressByUserId(userId, payload).subscribe({
-      next: (res) => {
-        const savedAddress = res.data || payload;
-        this.addressSaved.emit(savedAddress);
-        this.close.emit();
+    this.isSavingAddress = true;
+    this.backend.postAddressByUserId(userId, payload)
+      .pipe(finalize(() => {
         this.isSavingAddress = false;
-      },
-      error: (err) => {
-        alert('Failed to save address.');
-        this.isSavingAddress = false;
-      }
-    });
+        this.cdr.markForCheck();
+      }))
+      .subscribe({
+        next: res => {
+          if (!res?.success || !res.data) {
+            this.saveError = res?.message || 'Could not save the address.';
+            return;
+          }
+          this.addressSaved.emit(res.data);
+        },
+        error: () => {
+          this.saveError = 'Could not save the address. Try again.';
+        }
+      });
 
   }
 

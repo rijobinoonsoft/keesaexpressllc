@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AuthService } from '../../services/auth.service/auth.service';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 import { BackendapiService } from '../../services/backendapi.service/backendapi.service';
 
 @Component({
@@ -18,6 +19,8 @@ export class EditAddress implements OnInit {
   @Output() addressUpdated = new EventEmitter<any>();
 
   countries: any[] = [];
+  countryError = '';
+  saveError = '';
   isSaving = false;
 
   address = {
@@ -32,14 +35,13 @@ export class EditAddress implements OnInit {
     address_2: ''
   };
 
-  constructor(private auth: AuthService, private backend: BackendapiService) { }
+  constructor(private auth: AuthService, private backend: BackendapiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.loadCountries();
 
     // Get user from AuthService or from input
-    const currentUser = this.auth?.currentUser;
-    const user = currentUser || this.user;
+    const user = this.user ?? this.auth.getProfileSession()?.user;
 
     if (this.addressToEdit) {
       this.address = {
@@ -57,33 +59,51 @@ export class EditAddress implements OnInit {
   }
 
   loadCountries() {
-    this.backend.getCountryList().subscribe({
-      next: (res: any) => (this.countries = res.data || []),
+    this.countryError = '';
+    this.backend.getCountryList().pipe(finalize(() => this.cdr.markForCheck())).subscribe({
+      next: res => {
+        this.countries = res?.data ?? [];
+        if (!this.countries.length) {
+          this.countryError = 'No countries are currently available.';
+        }
+      },
+      error: () => {
+        this.countryError = 'Could not load countries. Try again.';
+      },
     });
   }
 
   isContactNumberInvalid(): boolean {
-    return this.address.contactNumber ? !/^\d{10}$/.test(this.address.contactNumber) : false;
+    const number = this.address.contactNumber.replace(/[\s().-]/g, '');
+    return !/^\+?\d{7,15}$/.test(number);
   }
 
   updateAddress(editForm: NgForm) {
-    if (!editForm.valid || this.isContactNumberInvalid()) return;
-    this.isSaving = true;
+    if (this.isSaving) return;
+    this.saveError = '';
+    if (!editForm.valid || this.isContactNumberInvalid()) {
+      this.saveError = 'Check the country, city, street address, and phone number.';
+      return;
+    }
 
     // Get user from AuthService or from input
-    const currentUser = this.auth?.currentUser;
-    const user = currentUser || this.user;
-    const userId = user?.userId || user?.id || user?.user_id;
+    const session = this.auth.getProfileSession();
+    const user = this.user ?? session?.user;
+    const userId = user?.userId || user?.id || user?.user_id || user?.customer_id || session?.userId;
 
     if (!userId) {
-      alert('User ID not found. Please log in again.');
-      this.isSaving = false;
+      this.saveError = 'Sign in again before saving an address.';
       return;
     }
 
     const payload = {
       address_id: this.addressToEdit.address_id,
       user_id: userId,
+      email: this.addressToEdit.email ?? user?.email ?? '',
+      address_Name: this.addressToEdit.address_Name,
+      status: this.addressToEdit.status,
+      edit_user_id: this.addressToEdit.edit_user_id,
+      land_mark: this.addressToEdit.land_mark,
       country: this.address.country,
       city: this.address.city,
       state: this.address.state,
@@ -95,18 +115,24 @@ export class EditAddress implements OnInit {
     };
 
 
-    this.backend.postEditedAddressByAddressId(this.addressToEdit.address_id, payload).subscribe({
-      next: (res) => {
-        const updated = res.data || payload;
-        this.addressUpdated.emit(updated);
-        this.close.emit();
+    this.isSaving = true;
+    this.backend.postEditedAddressByAddressId(this.addressToEdit.address_id, payload)
+      .pipe(finalize(() => {
         this.isSaving = false;
-      },
-      error: (err) => {
-        alert('Failed to update address.');
-        this.isSaving = false;
-      }
-    });
+        this.cdr.markForCheck();
+      }))
+      .subscribe({
+        next: res => {
+          if (!res?.success || !res.data) {
+            this.saveError = res?.message || 'Could not update the address.';
+            return;
+          }
+          this.addressUpdated.emit(res.data);
+        },
+        error: () => {
+          this.saveError = 'Could not update the address. Try again.';
+        }
+      });
   }
 
   closeModal() {

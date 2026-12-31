@@ -64,12 +64,12 @@
             </button>
           </div>
           <div *ngIf="user" class="relative group">
-            <a class="inline-flex items-center gap-2 cursor-pointer  text-orange-600 font-medium px-3 py-0.5 rounded-xl transition-all duration-300 hover:shadow-lg">
+            <button type="button" (click)="onProfile()" class="inline-flex items-center gap-2 cursor-pointer text-orange-600 font-medium px-3 py-0.5 rounded-xl transition-all duration-300 hover:shadow-lg">
               <i class="text-lg bi bi-person-circle"></i>
               Profile
-            </a>
+            </button>
             <div
-              class="absolute right-0 z-50 hidden w-48 py-2 bg-white shadow-lg rounded-xl group-hover:block top-full"
+              class="absolute right-0 z-50 hidden w-48 py-2 bg-white shadow-lg rounded-xl group-hover:block group-focus-within:block top-full"
             >
               <a
                 (click)="onProfile()"

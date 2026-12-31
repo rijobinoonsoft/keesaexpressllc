@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Header } from '../../shared-components/header/header';
 import { Footer } from '../../shared-components/footer/footer';
 import { BackendapiService } from '../../services/backendapi.service/backendapi.service';
+import { AuthService } from '../../services/auth.service/auth.service';
 import { AddAddress } from '../../models/add-address/add-address';
 import { EditAddress } from '../../models/edit-address/edit-address';
 import { environment } from '../../environment/environments/environments';
@@ -32,11 +33,13 @@ export class UserProfile implements OnInit, OnDestroy {
   imageBaseUrl = environment.image;
   private routerSubscription?: Subscription;
   private paymentCompletedListener?: () => void;
+  private profileUserId: string | null = null;
 
   constructor(
     private router: Router,
     private backendApi: BackendapiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -72,47 +75,31 @@ export class UserProfile implements OnInit, OnDestroy {
   }
 
   private loadUserData(): void {
-    const userStr = localStorage.getItem('user');
-    if (userStr) {
-      try {
-        const parsedUser = JSON.parse(userStr);
-        // Handle nested structure if user data was stored from nested response
-        const userData = parsedUser?.data || parsedUser?.Data || parsedUser;
-        this.user = userData;
-        this.userData = userData;
-        
-        // Try multiple userId fields - check in same order as checkout-success uses
-        const userId = userData?.userId || userData?.id || userData?.user_id || userData?.customer_id ||
-                       parsedUser?.userId || parsedUser?.id || parsedUser?.user_id || parsedUser?.customer_id;
-        
-        // console.log('User profile - loaded user data:', {
-        //   userId: userId,
-        //   user: this.user,
-        //   isGuest: localStorage.getItem('isGuest') === 'true'
-        // });
-        
-        if (userId) {
-          this.loadAddress(userId);
-          this.getOrderHistory(userId);
-        } else {
-          console.error('No userId found in user data');
-          this.isLoading = false;
-          this.cdr.detectChanges();
-        }
-      } catch (e) {
-        console.error('Error parsing user data:', e);
-        this.router.navigate(['/']);
-      }
-    } else {
-      this.router.navigate(['/']);
+    const session = this.authService.getProfileSession();
+    this.profileUserId = session?.userId ?? null;
+    this.user = session ? { ...session.user, userId: session.userId } : null;
+    this.userData = this.user;
+    if (!session) {
+      this.userAddress = [];
+      this.OrderHistory = [];
+      this.isLoading = false;
+      this.isAddressLoading = false;
+      return;
     }
+
+    this.loadAddress(session.userId);
+    this.getOrderHistory(session.userId);
+  }
+
+  openSignIn(): void {
+    window.dispatchEvent(new Event('openSignin'));
   }
 
   loadAddress(userId: string) {
     this.isAddressLoading = true;
     this.backendApi.getAddressByUserId(userId).subscribe({
       next: (res: any) => {
-        this.userAddress = res?.data?.am_customer_shipping_addresses || res?.data?.address;
+        this.userAddress = res?.data?.am_customer_shipping_addresses ?? res?.data?.address ?? [];
         this.isAddressLoading = false;
         this.cdr.detectChanges();
       },
@@ -298,9 +285,8 @@ export class UserProfile implements OnInit, OnDestroy {
 
   closeAddressModal() {
     this.showAddressModal = false;
-    const userId = this.user?.id || this.user?.userId || this.user?.user_id;
-    if (userId) {
-      this.loadAddress(userId);
+    if (this.profileUserId) {
+      this.loadAddress(this.profileUserId);
     }
   }
 
@@ -312,9 +298,8 @@ export class UserProfile implements OnInit, OnDestroy {
   closeEditAddressModal() {
     this.showEditAddressModal = false;
     this.selectedAddress = null;
-    const userId = this.user?.id || this.user?.userId || this.user?.user_id;
-    if (userId) {
-      this.loadAddress(userId);
+    if (this.profileUserId) {
+      this.loadAddress(this.profileUserId);
     }
   }
 

@@ -83,6 +83,32 @@ export class AuthService {
     return this.currentUser;
   }
 
+  getProfileSession(): { user: any; userId: string } | null {
+    const activeSession = this.toProfileSession(this.currentUser);
+    if (activeSession) {
+      return activeSession;
+    }
+    for (const key of ['currentUser', 'user']) {
+      try {
+        const storedUser = localStorage.getItem(key);
+        const session = storedUser ? this.toProfileSession(JSON.parse(storedUser)) : null;
+        if (session) {
+          return session;
+        }
+      } catch {
+        // A malformed storage entry can coexist with a valid session.
+      }
+    }
+    return null;
+  }
+
+  private toProfileSession(savedUser: any): { user: any; userId: string } | null {
+    const user = savedUser?.data || savedUser?.Data || savedUser;
+    const userId = user?.userId || user?.id || user?.user_id || user?.customer_id ||
+      savedUser?.userId || savedUser?.id || savedUser?.user_id || savedUser?.customer_id;
+    return userId ? { user, userId } : null;
+  }
+
   getToken(): string | null {
     try {
       return localStorage.getItem('token');

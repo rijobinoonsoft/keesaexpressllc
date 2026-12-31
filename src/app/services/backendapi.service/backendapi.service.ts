@@ -123,42 +123,21 @@ export class BackendapiService {
     return this.http.get(`${this.apiUrl}/Traccp/getteaccpbycode/${traccp_code}`);
   }
 
-  postResetPassword(email: string): Observable<any> {
-    let headers = new HttpHeaders({
-      accept: 'application/json',
-    });
-
-    return this.http.post(`${this.apiUrl}/customer/send_reset_password/${email}`, {}, { headers });
+  postResetPassword(email: string) {
+    return this.http.post<{ success: boolean; message: string }>(
+      `${this.apiUrl}/customer/send_reset_password/${encodeURIComponent(email)}`, {},
+    );
   }
 
   verifyPasswordToken(email: string, token: string): Observable<any> {
-    const encodedEmail = encodeURIComponent(email); // URL-safe email
-
     return this.http.post(
-      `${this.apiUrl}/customer/verify/${encodedEmail}`,
-      {}, // empty body
-      {
-        headers: {
-          Authorization: `Bearer ${token}`, // JWT in header
-          accept: 'application/json',
-        },
-      },
+      `${this.apiUrl}/customer/verify/${encodeURIComponent(email)}/${encodeURIComponent(token)}`, {},
     );
   }
 
   resetPassword(token: string, email: string, password: string) {
-    const encodedEmail = encodeURIComponent(email);
-
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-      'x-password': password,
-      accept: 'application/json',
-    });
-
-    return this.http.post(
-      `${this.apiUrl}/customer/reset_password/${encodedEmail}`,
-      {},
-      { headers },
+    return this.http.post<{ success: boolean; message: string }>(
+      `${this.apiUrl}/customer/reset_password`, { token, email, password },
     );
   }
 

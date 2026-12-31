@@ -1,6 +1,6 @@
 <app-header></app-header>
 
-<section id="user-profile" class="py-28 bg-gray-50">
+<section *ngIf="user; else signInRequired" id="user-profile" class="py-28 bg-gray-50">
   <div class="max-w-[90rem] mx-auto px-4 animate-fade-in">
     <div
       class="flex flex-col items-start justify-between pb-6 mb-12 border-b md:flex-row md:items-center"
@@ -315,6 +315,15 @@
     </div>
   </div>
 </section>
+
+<ng-template #signInRequired>
+  <section class="bg-gray-50 px-4 py-28 text-center">
+    <h1 class="mb-4 text-2xl font-semibold text-gray-900">Sign in to view your profile</h1>
+    <button type="button" (click)="openSignIn()" class="rounded-lg bg-orange-600 px-5 py-2 text-white hover:bg-orange-700">
+      Sign In
+    </button>
+  </section>
+</ng-template>
 
 <app-add-address
   *ngIf="showAddressModal"
