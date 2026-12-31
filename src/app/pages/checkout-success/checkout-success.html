@@ -1,0 +1,151 @@
+<app-header></app-header>
+
+<section class="min-h-screen py-14 bg-gradient-to-br from-orange-50 via-white to-orange-100">
+  <div class="max-w-xl px-4 mx-auto">
+    <div
+      class="overflow-hidden bg-white border border-gray-100 shadow-2xl rounded-3xl animate-fade-in"
+    >
+      <!-- HEADER -->
+      <div class="px-6 pt-6 pb-4 text-center border-b">
+        <div
+          class="inline-flex items-center justify-center mb-3 bg-green-100 rounded-full w-14 h-14"
+        >
+          <i class="text-3xl text-green-600 bi bi-check-circle-fill"></i>
+        </div>
+
+        <h2 class="text-2xl font-extrabold text-gray-800">Secure Checkout</h2>
+        <p class="text-sm text-gray-500">Complete your purchase safely and securely</p>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="px-6 py-5 bg-gray-50">
+        <h3 class="mb-3 text-lg font-bold text-gray-800">Order Summary</h3>
+
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between text-gray-600">
+            <span>Subtotal</span>
+            <span class="font-medium"> ${{ subtotal.toFixed(2) }} </span>
+          </div>
+
+          <div class="flex justify-between text-gray-600">
+            <span>Shipping</span>
+            <span class="font-medium text-green-600"> ${{ shipping.toFixed(2) }} </span>
+          </div>
+
+          <div class="flex justify-between pt-3 mt-3 text-lg font-extrabold border-t">
+            <span>Total</span>
+            <span class="text-orange-600"> ${{ total.toFixed(2) }} </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHIPPING ADDRESS -->
+      <div class="px-6 py-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-gray-800">Shipping Address</h3>
+
+          <button
+            (click)="onUserProfile()"
+            class="text-sm font-semibold text-orange-600 hover:underline"
+          >
+            + Add New Address
+          </button>
+        </div>
+
+        <!-- Address Selection -->
+        <div>
+          <select
+            [(ngModel)]="selectedAddressId"
+            (change)="onAddressChange()"
+            [disabled]="addresses.length === 0"
+            class="w-full px-4 py-3 text-sm bg-gray-100 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
+          >
+            <option *ngFor="let addr of addresses" [value]="addr.address_id">
+              {{ addr.address_1 }}
+              {{ addr.address_2 ? ', ' + addr.address_2 : '' }}, {{ addr.city }}, {{ addr.state }}
+            </option>
+
+            <option *ngIf="addresses.length === 0" disabled>No addresses available</option>
+          </select>
+
+          <!-- NO ADDRESS WARNING -->
+          <div
+            *ngIf="addresses.length === 0"
+            class="p-3 mt-3 text-sm text-red-600 bg-red-50 rounded-xl"
+          >
+            You need to add your address first.
+            <span
+              (click)="onUserProfile()"
+              class="ml-2 font-semibold text-orange-600 cursor-pointer hover:underline"
+            >
+              Go to User Profile
+            </span>
+          </div>
+
+          <!-- SELECTED ADDRESS CARD -->
+          <div
+            *ngIf="selectedAddress"
+            class="p-4 mt-4 border border-orange-200 bg-orange-50 rounded-xl"
+          >
+            <p class="font-semibold text-gray-700">
+              {{ selectedAddress.address_Name || 'Address' }}
+            </p>
+
+            <p class="text-sm text-gray-600">
+              {{ selectedAddress.address_1 }}
+              <span *ngIf="selectedAddress.address_2"> , {{ selectedAddress.address_2 }} </span>
+            </p>
+
+            <p class="text-sm text-gray-500">
+              {{ selectedAddress.city }}, {{ selectedAddress.state }} -
+              {{ selectedAddress.postal_code }},
+              {{ selectedAddress.country }}
+            </p>
+
+            <p class="mt-1 text-xs text-gray-500">
+              {{ selectedAddress.contact_person }} |
+              {{ selectedAddress.contact_no }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENT -->
+      <div class="px-6 py-6 border-t bg-gray-50">
+        <h3 class="mb-4 text-lg font-bold text-gray-800">Payment Method</h3>
+
+        <!-- PAYMENT METHOD SELECTION -->
+        <!-- <div class="flex items-center gap-4 mb-6">
+          <button
+            (click)="selectPayment('paypal')"
+            [ngClass]="
+              selectedPayment === 'paypal'
+                ? 'ring-2 ring-orange-500 bg-orange-50'
+                : 'bg-gray-100 hover:bg-orange-100'
+            "
+            class="flex-1 p-4 transition border border-gray-200 shadow-sm rounded-xl hover:shadow-md"
+          >
+            <img src="/PayPal.png" alt="PayPal" class="h-6 mx-auto" />
+          </button>
+        </div> -->
+
+        <div *ngIf="selectedPayment === 'paypal'" class="mt-6">
+          <div id="paypal-button-container"></div>
+        </div>
+
+        <div
+          *ngIf="isProcessingPayment"
+          class="p-4 mt-4 text-center border border-blue-200 bg-blue-50 rounded-xl"
+        >
+          <p class="text-sm font-semibold text-blue-800">Processing your payment… Please wait</p>
+        </div>
+
+        <p class="mt-4 text-xs text-center text-gray-500">
+          🔒 Secure payment. Your data is encrypted.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-footer></app-footer>

@@ -1,0 +1,194 @@
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+:host ::ng-deep .ql-editor {
+  color: #374151;
+  line-height: 1.75;
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  overflow-x: hidden; 
+}
+
+:host ::ng-deep .ql-editor * {
+  max-width: 100%;
+}
+
+:host ::ng-deep .ql-editor img {
+  max-width: 100%;
+  height: auto;
+}
+
+:host ::ng-deep .ql-editor table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: auto;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Alignment Classes */
+:host ::ng-deep .ql-align-center {
+  text-align: center;
+}
+
+:host ::ng-deep .ql-align-right {
+  text-align: right;
+}
+
+:host ::ng-deep .ql-align-left {
+  text-align: left;
+}
+
+:host ::ng-deep .ql-align-justify {
+  text-align: justify;
+}
+
+/* Headings */
+:host ::ng-deep .ql-editor h1,
+:host ::ng-deep .ql-editor h2,
+:host ::ng-deep .ql-editor h3,
+:host ::ng-deep .ql-editor h4,
+:host ::ng-deep .ql-editor h5,
+:host ::ng-deep .ql-editor h6 {
+  color: #111827;
+  font-weight: 600;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+
+:host ::ng-deep .ql-editor h1 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+:host ::ng-deep .ql-editor h1.ql-align-center {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+:host ::ng-deep .ql-editor h1 strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+:host ::ng-deep .ql-editor h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+
+:host ::ng-deep .ql-editor h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Paragraphs */
+:host ::ng-deep .ql-editor p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: #374151;
+  text-align: left;
+}
+
+:host ::ng-deep .ql-editor p:last-child {
+  margin-bottom: 0;
+}
+
+/* Strong/Bold Text */
+:host ::ng-deep .ql-editor strong,
+:host ::ng-deep .ql-editor b {
+  font-weight: 600;
+  color: #111827;
+}
+
+/* Links */
+:host ::ng-deep .ql-editor a {
+  color: #f97316;
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+
+:host ::ng-deep .ql-editor a:hover {
+  color: #ea580c;
+}
+
+/* Lists */
+:host ::ng-deep .ql-editor ul,
+:host ::ng-deep .ql-editor ol {
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+  color: #374151;
+}
+
+:host ::ng-deep .ql-editor li {
+  margin-bottom: 0.5rem;
+  line-height: 1.75;
+}
+
+/* Additional spacing for better readability */
+:host ::ng-deep .ql-editor > *:first-child {
+  margin-top: 0;
+}
+
+:host ::ng-deep .ql-editor > *:last-child {
+  margin-bottom: 0;
+}
+
+/* Ensure proper spacing between sections */
+:host ::ng-deep .ql-editor p + p {
+  margin-top: 0;
+}
+
+/* Better spacing for content sections */
+:host ::ng-deep .ql-editor {
+  margin-bottom: 2rem;
+}
+
+/* Style centered content */
+:host ::ng-deep .ql-editor .ql-align-center {
+  margin-bottom: 1.5rem;
+}
+
+:host ::ng-deep .ql-editor .ql-align-center:first-child {
+  margin-top: 0;
+}
+
+/* Style for numbered section headings */
+:host ::ng-deep .ql-editor p.section-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #111827;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+
+:host ::ng-deep .ql-editor p.section-heading:first-of-type {
+  margin-top: 0;
+}
+
+/* Style for email and address in contact section */
+:host ::ng-deep .ql-editor p:last-of-type,
+:host ::ng-deep .ql-editor p:nth-last-child(2),
+:host ::ng-deep .ql-editor p:nth-last-child(3),
+:host ::ng-deep .ql-editor p:nth-last-child(4) {
+  margin-bottom: 0.5rem;
+}

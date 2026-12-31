@@ -1,106 +1,191 @@
 <section class="bg-gray-50" [class.sticky]="sticky_header">
-    <div class="header-wrapper shadow-md">
-
-        <div class="max-w-7xl mx-auto px-4 md:px-8">
-            <div class="flex items-center justify-between h-20">
-                <div class="flex items-center cursor-pointer">
-                    <a href="/">
-                        <img src="logo.png" class="h-12 w-auto" alt="Logo">
-                    </a>
-                </div>
-                <div class="hidden md:flex items-center gap-10 font-medium text-gray-700">
-
-
-                    <a href="/" class="nav-link cursor-pointer">Home</a>
-                    <a (click)="onSoftwareDevelopemnt()" class="nav-link cursor-pointer">Software Development</a>
-                    <a (click)="onContact()" class="nav-link cursor-pointer">Contact Us</a>
-                    <div class="relative group">
-                        <a class="nav-link cursor-pointer flex items-center gap-1">
-                            Legal
-                            <i class="bi bi-chevron-down text-sm"></i>
-                        </a>
-
-                        <div
-                            class="dropdown-ui hidden group-hover:block absolute top-8 left-0 w-56 bg-white shadow-lg rounded-xl py-3 z-50 animate-fadein">
-
-                            <ul class="text-sm text-gray-700">
-                                <li (click)="onTermsOfService()" class="dropdown-item">Terms of Service</li>
-                                <li (click)="onReturnsPolicy()" class="dropdown-item">Returns Policy</li>
-                                <li (click)="onAcceptableUse()" class="dropdown-item">Acceptable Use Policy</li>
-                                <li (click)="onCookiePolicy()" class="dropdown-item">Cookie Policy</li>
-                                <li (click)="onCancellationsAndBilling()" class="dropdown-item">Cancellations & Billing
-                                </li>
-                                <li (click)="onPrivacyPolicy()" class="dropdown-item">Privacy Policy</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right CTA -->
-                <div class="hidden md:flex items-center">
-                    <a (click)="onCart()"
-                        class="inline-flex items-center gap-2 cursor-pointer  mr-2 text-indigo-600 font-medium px-3 py-0.5 rounded-xl transition-all duration-300 hover:bg-indigo-100 hover:text-indigo-500 hover:shadow-md">
-                        Cart <i class="bi bi-bag text-lg"></i>
-                    </a>
-                    <a (click)="onShop()"
-                        class="inline-flex items-center gap-2 cursor-pointer  mr-2 text-indigo-600 font-medium px-3 py-0.5 rounded-xl transition-all duration-300 hover:bg-indigo-100 hover:text-indigo-500 hover:shadow-md">
-                        Shop <i class="bi bi-cart text-lg"></i>
-                    </a>
-                    <a (click)="onSignIn()"
-                        class="inline-flex items-center gap-2 cursor-pointer border-2 border-indigo-600 text-indigo-600 font-medium px-3 py-0.5 rounded-xl transition-all duration-300 hover:bg-indigo-600 hover:text-white hover:shadow-lg">
-                        Sign In <i class="bi bi-arrow-right text-lg"></i>
-                    </a>
-                </div>
-
-                <!-- Mobile Hamburger -->
-                <div class="md:hidden">
-                    <button (click)="toggleMobileMenu()">
-                        <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </button>
-                </div>
-
-            </div>
-
-            <!-- Mobile Menu -->
-            <div *ngIf="isMobileMenuOpen" class="mobile-menu-ui animate-fadein">
-
-                <!-- How It Works Mobile -->
-
-
-                <a class="mobile-link block py-3 border-b">Home</a>
-                <a class="mobile-link block py-3 border-b">Contact Us</a>
-                <div class="border-b pb-3">
-                    <div class="flex justify-between items-center cursor-pointer" (click)="toggleMobileDropdown('how')">
-                        <span class="mobile-link">Legal</span>
-                        <i class="bi" [ngClass]="mobileDropdown === 'how' ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
-                    </div>
-
-                    <ul *ngIf="mobileDropdown === 'how'" class="mt-3 space-y-2 pl-3 text-gray-600 text-sm">
-                        <li class="dropdown-item-sm">Terms of Service</li>
-                        <li class="dropdown-item-sm">Returns Policy</li>
-                        <li class="dropdown-item-sm">Acceptable Use Policy</li>
-                        <li class="dropdown-item-sm">Cookie Policy</li>
-                        <li class="dropdown-item-sm">Cancellations & Billing</li>
-                        <li class="dropdown-item-sm">Privacy Policy</li>
-                    </ul>
-                </div>
-
-                <!-- Buttons -->
-                <div class="flex flex-col items-center gap-3 mt-5">
-                    <button class="w-full py-2 text-center rounded-xl font-semibold bg-blue-600 text-white">
-                        Login
-                    </button>
-                    <button
-                        class="w-full py-2 text-center rounded-xl border font-semibold text-blue-600 border-blue-600">
-                        Sign Up
-                    </button>
-                </div>
-
-            </div>
-
+  <div class="shadow-md header-wrapper">
+    <div class="px-4 mx-auto max-w-[90rem] md:px-8">
+      <div class="flex items-center justify-between h-20">
+        <div class="flex items-center cursor-pointer">
+          <a href="/">
+            <img src="logo.png" class="w-auto h-12" alt="Logo" />
+          </a>
         </div>
+        <div class="items-center hidden gap-10 font-medium text-gray-700 md:flex">
+          <a href="/" class="cursor-pointer nav-link">Home</a>
+          <a (click)="onSoftwareDevelopemnt()" class="cursor-pointer nav-link"
+            >Software Development</a
+          >
+          <a (click)="onContact()" class="cursor-pointer nav-link">Contact Us</a>
+          <div class="relative group">
+            <a class="flex items-center gap-1 cursor-pointer nav-link">
+              Legal
+              <i class="text-sm bi bi-chevron-down"></i>
+            </a>
 
+            <div
+              class="absolute left-0 z-50 hidden w-56 py-3 mt-0 bg-white shadow-lg dropdown-ui group-hover:block top-full rounded-xl animate-fadein"
+            >
+              <ul class="text-sm text-gray-700">
+                <li (click)="onTermsOfService()" class="dropdown-item">Terms of Service</li>
+                <li (click)="onReturnsPolicy()" class="dropdown-item">Returns Policy</li>
+                <li (click)="onAcceptableUse()" class="dropdown-item">Acceptable Use Policy</li>
+                <li (click)="onCookiePolicy()" class="dropdown-item">Cookie Policy</li>
+                <li (click)="onCancellationsAndBilling()" class="dropdown-item">
+                  Cancellations & Billing
+                </li>
+                <li (click)="onPrivacyPolicy()" class="dropdown-item">Privacy Policy</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="items-center hidden md:flex">
+          <a
+            (click)="onCart()"
+            class="relative inline-flex items-center gap-2 cursor-pointer mr-2 text-orange-600 font-medium px-3 py-0.5 rounded-xl transition-all duration-300   hover:shadow-md"
+          >
+            Cart <i class="text-lg bi bi-bag"></i>
+            <span
+              *ngIf="cartCount > 0"
+              class="absolute flex items-center justify-center w-5 h-5 text-xs text-white bg-red-500 rounded-full -top-1 -right-1"
+            >
+              {{ cartCount }}
+            </span>
+          </a>
+          <a
+            (click)="onShop()"
+            class="inline-flex items-center gap-2 cursor-pointer mr-2 text-orange-600 font-medium px-3 py-0.5 rounded-xl transition-all duration-300   hover:shadow-md"
+          >
+            Shop <i class="text-lg bi bi-cart"></i>
+          </a>
+          <div *ngIf="!user" class="flex items-center gap-2">
+            <button
+              (click)="onSignIn()"
+              class="inline-flex items-center gap-2 px-3 py-1 font-medium text-orange-600 transition-all duration-300 rounded-xl hover:shadow-md"
+            >
+              <i class="text-lg bi bi-box-arrow-in-right"></i>
+              Sign In
+            </button>
+          </div>
+          <div *ngIf="user" class="relative group">
+            <a class="inline-flex items-center gap-2 cursor-pointer  text-orange-600 font-medium px-3 py-0.5 rounded-xl transition-all duration-300 hover:shadow-lg">
+              <i class="text-lg bi bi-person-circle"></i>
+              Profile
+            </a>
+            <div
+              class="absolute right-0 z-50 hidden w-48 py-2 bg-white shadow-lg rounded-xl group-hover:block top-full"
+            >
+              <a
+                (click)="onProfile()"
+                class="block px-4 py-2 text-sm text-gray-700 cursor-pointer hover:bg-gray-100"
+              >
+                <i class="mr-2 bi bi-person"></i> My Profile
+              </a>
+              <a
+                (click)="onLogout()"
+                class="block px-4 py-2 text-sm text-red-600 cursor-pointer hover:bg-red-50"
+              >
+                <i class="mr-2 bi bi-box-arrow-right"></i> Logout
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="md:hidden">
+          <button (click)="toggleMobileMenu()">
+            <svg class="text-gray-700 w-7 h-7" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="isMobileMenuOpen" class="mobile-menu-ui animate-fadein">
+
+        <a href="/"  class="block py-3 border-b mobile-link">Home</a>
+        <a (click)="onSoftwareDevelopemnt()" class="block py-3 border-b mobile-link">Software Developemnt</a>
+        <a (click)="onContact()" class="block py-3 border-b mobile-link">Contact Us</a>
+        <div class="pb-3 border-b">
+          <div
+            class="flex items-center justify-between cursor-pointer"
+            (click)="toggleMobileDropdown('how')"
+          >
+            <span class="mobile-link">Legal</span>
+            <i
+              class="bi"
+              [ngClass]="mobileDropdown === 'how' ? 'bi-chevron-up' : 'bi-chevron-down'"
+            ></i>
+          </div>
+
+          <ul *ngIf="mobileDropdown === 'how'" class="pl-3 mt-3 space-y-2 text-sm text-gray-600">
+            <li (click)="onTermsOfService()" class="dropdown-item-sm">Terms of Service</li>
+            <li (click)="onReturnsPolicy()" class="dropdown-item-sm">Returns Policy</li>
+            <li (click)="onAcceptableUse()" class="dropdown-item-sm">Acceptable Use Policy</li>
+            <li (click)="onCookiePolicy()" class="dropdown-item-sm">Cookie Policy</li>
+            <li (click)="onCancellationsAndBilling()" class="dropdown-item-sm">Cancellations & Billing</li>
+            <li (click)="onPrivacyPolicy()" class="dropdown-item-sm">Privacy Policy</li>
+          </ul>
+        </div>
+        <div class="mt-5">
+          <a
+            (click)="onCart(); toggleMobileMenu()"
+            class="relative flex items-center justify-center w-full gap-2 px-4 py-3 text-orange-600 transition border border-orange-600 rounded-xl hover:bg-orange-50"
+          >
+            <i class="text-lg bi bi-bag"></i>
+            <span>Cart</span>
+            <span
+              *ngIf="cartCount > 0"
+              class="absolute flex items-center justify-center w-5 h-5 text-xs text-white bg-red-500 rounded-full -top-1 -right-1"
+            >
+              {{ cartCount }}
+            </span>
+          </a>
+        </div>
+        <div *ngIf="!user" class="mt-5 space-y-3">
+          <button
+            (click)="onSignIn(); toggleMobileMenu()"
+            class="w-full py-2 font-semibold text-center text-orange-600 transition-colors border border-orange-600 rounded-xl hover:bg-orange-50"
+          >
+            <i class="mr-2 bi bi-box-arrow-in-right"></i>
+            Sign In
+          </button>
+          <button
+            (click)="onSignUp(); toggleMobileMenu()"
+            class="w-full py-2 font-semibold text-center text-white transition-colors bg-orange-600 rounded-xl hover:bg-orange-700"
+          >
+            <i class="mr-2 bi bi-person-plus"></i>
+            Sign Up
+          </button>
+        </div>
+        <div *ngIf="user" class="mt-5 space-y-3">
+          <button
+            (click)="onProfile(); toggleMobileMenu()"
+            class="w-full py-2 font-semibold text-center text-orange-600 transition-colors border border-orange-600 rounded-xl hover:bg-orange-50"
+          >
+            My Profile
+          </button>
+          <button
+            (click)="onLogout(); toggleMobileMenu()"
+            class="w-full py-2 font-semibold text-center text-white transition-colors bg-red-600 rounded-xl hover:bg-red-700"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
     </div>
+  </div>
 </section>
+<app-signin
+  [isOpen]="isSigninModalOpen"
+  (closeModal)="closeSigninModal()"
+  (loginSuccess)="onSigninSuccess()">
+</app-signin>
+
+<app-signup
+  [isOpen]="isSignupModalOpen"
+  [guestUserData]="guestUserData"
+  [isGuestUpgrade]="isGuestUpgrade"
+  (closeModal)="closeSignupModal()"
+  (registrationSuccess)="onSignupSuccess()">
+</app-signup>
+
+<app-guest-signup
+  [isOpen]="isGuestSignupModalOpen"
+  (closeModal)="closeGuestSignupModal()"
+  (guestCreated)="onGuestCreated()">
+</app-guest-signup>
